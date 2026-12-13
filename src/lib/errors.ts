@@ -6,6 +6,7 @@ const EXPLAIN: [RegExp, (name: string) => string][] = [
   [/misuse of aggregate/, () => 'Totals like COUNT or SUM cannot go in WHERE. Group first, then filter with HAVING.'],
   [/misuse of window function/, () => 'A window function cannot be used in WHERE. Calculate it in a CTE or subquery, then filter outside.'],
   [/near "(.*)": syntax error/, (n) => `SQL got confused near "${n}". Look at that word and the one before it: spelling, commas, order of clauses.`],
+  [/readonly database/, () => 'Only reading data is allowed here. Remove DELETE, UPDATE or INSERT.'],
   [/incomplete input|unrecognized token/, () => 'The query looks unfinished. Check for a missing bracket or quote.'],
 ];
 

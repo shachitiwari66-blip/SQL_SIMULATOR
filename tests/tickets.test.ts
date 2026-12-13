@@ -72,3 +72,21 @@ it('asks for the same number of rows its answer returns', () => {
     if (limit && !t.assumption) expect(t.body, t.id).toContain(limit);
   }
 });
+
+// Other sensible readings of a ticket that a student must not be marked wrong for.
+const ALSO_RIGHT: [string, string][] = [
+  ['L2-08', "SELECT substr(order_date, 1, 7) AS m, COUNT(*) FROM orders WHERE order_date >= '2026-01-01' GROUP BY m ORDER BY m"],
+  ['L2-10', 'SELECT m.name, COUNT(*) FROM marketing_campaigns m JOIN orders o ON o.campaign_id = m.campaign_id GROUP BY m.name'],
+  ['L3-04', `SELECT customer_id, full_name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM customers d JOIN orders o ON o.customer_id = d.customer_id
+    WHERE d.customer_id = c.customer_id OR LOWER(d.email) = LOWER(c.email))`],
+  ['L3-10', `SELECT department, full_name, salary FROM (SELECT d.name AS department, e.full_name, e.salary,
+    RANK() OVER (PARTITION BY d.name ORDER BY e.salary DESC) AS r FROM departments d LEFT JOIN employees e USING (department_id)) WHERE r = 1`],
+  ['L4-07', `SELECT CAST(substr(c.signup_date, 1, 4) AS INTEGER) AS y, COUNT(*), SUM(n >= 2), ROUND(100.0 * SUM(n >= 2) / COUNT(*), 2)
+    FROM customers c LEFT JOIN (SELECT customer_id, COUNT(*) AS n FROM orders WHERE status <> 'cancelled' GROUP BY customer_id) x USING (customer_id)
+    GROUP BY y`],
+];
+
+it.each(ALSO_RIGHT)('%s also accepts another sensible reading', async (id, sql) => {
+  const ticket = TICKETS.find((t) => t.id === id)!;
+  expect(await checkTicket(run, ticket, await run(sql))).toEqual({ ok: true });
+});

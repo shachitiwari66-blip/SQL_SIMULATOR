@@ -108,6 +108,7 @@ WHERE o.status <> 'cancelled' AND o.order_date >= '2026-01-01'
 GROUP BY month ORDER BY month`,
     alternates: [
       "SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) FROM orders WHERE status <> 'cancelled' AND order_date >= '2026-01-01' GROUP BY month ORDER BY month",
+      "SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) FROM orders WHERE order_date >= '2026-01-01' GROUP BY month ORDER BY month",
     ],
     orderedBy: [0],
     assumption: '"How are we going" means revenue excluding cancelled orders (order count is also accepted).',
@@ -131,6 +132,7 @@ JOIN orders o ON o.campaign_id = m.campaign_id WHERE o.status <> 'cancelled' GRO
     alternates: [
       `SELECT m.name, SUM(i.quantity * i.unit_price) FROM marketing_campaigns m JOIN orders o ON o.campaign_id = m.campaign_id
 JOIN order_items i ON i.order_id = o.order_id WHERE o.status <> 'cancelled' GROUP BY m.name`,
+      'SELECT m.name, COUNT(*) FROM marketing_campaigns m JOIN orders o ON o.campaign_id = m.campaign_id GROUP BY m.name',
     ],
     assumption: '"Worked" means orders (or revenue) the campaign brought in, without cancelled orders.',
     hints: ['Assumption to make: measure orders or revenue, not counting cancelled.', 'orders.campaign_id links an order to its campaign.', 'FROM marketing_campaigns m JOIN orders o ON ... GROUP BY m.name'],

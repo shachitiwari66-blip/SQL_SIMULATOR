@@ -7,6 +7,13 @@ export type Result = { columns: string[]; rows: Cell[][] };
 const MAX_ROWS = 100_000;
 const LEADING_NOISE = /^(?:\s|;|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$))+/;
 
+/** How a cell is shown: very long text is cut so it cannot freeze the page. */
+export function formatCell(cell: Cell): string {
+  if (typeof cell === 'object' && cell !== null) return `[binary, ${(cell as unknown as Uint8Array).length} bytes]`;
+  const text = String(cell);
+  return text.length > 200 ? `${text.slice(0, 200)}…` : text;
+}
+
 /** Runs one read-only query. */
 export function runQuery(db: Database, sql: string): Result {
   const code = sql.replace(LEADING_NOISE, '');
@@ -16,13 +23,16 @@ export function runQuery(db: Database, sql: string): Result {
   const statements = db.iterateStatements(sql);
   const stmt = statements.next().value;
   if (!stmt) throw new Error('Type a query first');
-  if (statements.getRemainingSQL().replace(LEADING_NOISE, '')) throw new Error('Run one query at a time');
-  const columns = stmt.getColumnNames();
-  const rows: Cell[][] = [];
-  while (stmt.step()) {
-    if (rows.length === MAX_ROWS) throw new Error('That returns too many rows. Check your join conditions, or add a LIMIT.');
-    rows.push(stmt.get() as Cell[]);
+  try {
+    if (statements.getRemainingSQL().replace(LEADING_NOISE, '')) throw new Error('Run one query at a time');
+    const columns = stmt.getColumnNames();
+    const rows: Cell[][] = [];
+    while (stmt.step()) {
+      if (rows.length === MAX_ROWS) throw new Error('That returns too many rows. Check your join conditions, or add a LIMIT.');
+      rows.push(stmt.get() as Cell[]);
+    }
+    return { columns, rows };
+  } finally {
+    stmt.free();
   }
-  statements.next(); // frees the statement
-  return { columns, rows };
 }

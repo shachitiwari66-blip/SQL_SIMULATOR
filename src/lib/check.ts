@@ -45,7 +45,7 @@ export function checkAnswer(actual: Result, expected: Result, orderedBy?: number
     : fail('values', 'The row count is right but some values differ. Check which columns, filters and calculations the ticket asks for.');
 }
 
-type Checkable = { solution: string; alternates?: string[]; orderedBy?: number[]; traps?: { sql: string; hint: string }[] };
+type Checkable = { solution: string; alternates?: string[]; orderedBy?: number[]; traps?: { sql: string; hint: string }[]; assumption?: string };
 
 export async function checkTicket(run: (sql: string) => Promise<Result>, ticket: Checkable, actual: Result): Promise<Verdict> {
   const verdict = checkAnswer(actual, await run(ticket.solution), ticket.orderedBy);
@@ -54,5 +54,7 @@ export async function checkTicket(run: (sql: string) => Promise<Result>, ticket:
     if (checkAnswer(actual, await run(sql), ticket.orderedBy).ok) return { ok: true };
   for (const trap of ticket.traps ?? [])
     if (checkAnswer(actual, await run(trap.sql), ticket.orderedBy).ok) return { ...verdict, hint: trap.hint };
+  if (ticket.assumption && verdict.reason !== 'order')
+    return { ...verdict, hint: `${verdict.hint} This request can be read more than one way; hint 1 shows the assumption used.` };
   return verdict;
 }

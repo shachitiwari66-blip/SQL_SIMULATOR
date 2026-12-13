@@ -71,11 +71,37 @@ export function review(p: Progress) {
   };
 }
 
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const text = (v: unknown) => (typeof v === 'string' ? v : '');
+const count = (v: unknown) => (typeof v === 'number' && v > 0 ? v : 0);
+
+/** A hand-edited or damaged save must never crash the app. */
+function repair(p: Record<string, unknown> & { step: Progress['step']; tickets: Record<string, unknown> }): Progress {
+  const fields = {
+    attempts: count, hints: (v: unknown) => Math.min(count(v), 3), draft: text,
+    sawSolution: (v: unknown) => v === true, seen: (v: unknown) => v === true,
+    xp: (v: unknown) => (typeof v === 'number' ? v : undefined), // anything else: the ticket is not closed
+  };
+  const tickets = Object.entries(p.tickets).flatMap(([id, saved]) => {
+    if (!isObject(saved)) return [];
+    const kept = Object.entries(fields).flatMap(([key, fix]) => {
+      const value = key in saved ? fix(saved[key]) : undefined;
+      return value === undefined ? [] : [[key, value] as const];
+    });
+    return [[id, Object.fromEntries(kept) as Partial<Stats>] as const];
+  });
+  return {
+    v: 1, step: p.step, name: text(p.name), username: text(p.username), empId: text(p.empId), password: text(p.password),
+    tickets: Object.fromEntries(tickets),
+    promoted: Array.isArray(p.promoted) ? p.promoted.filter((n) => typeof n === 'number') : [],
+  };
+}
+
 // ponytail: progress lives in this browser only; clearing site data loses it.
 export function loadProgress(): Progress {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (p?.v === 1 && STEPS.includes(p.step) && p.tickets && typeof p.tickets === 'object') return { ...fresh(), ...p };
+    if (p?.v === 1 && STEPS.includes(p.step) && isObject(p.tickets)) return repair(p);
   } catch {
     // unreadable or blocked storage: start fresh
   }

@@ -46,7 +46,7 @@ SELECT method, SUM(amount) FROM clean WHERE paid_at >= '2026-01-01' GROUP BY met
   },
   {
     id: 'L4-05', level: 4, from: 'manager', title: 'Month-over-month growth',
-    body: 'Revenue growth by month for 2026 (no cancelled orders). Month, revenue, growth % against the previous month, rounded to 2 decimals. January is blank. Month order.',
+    body: 'Revenue growth by month for 2026 (no cancelled orders). Month, revenue, growth % against the previous month, rounded to 2 decimals. For January leave growth empty (NULL). Month order.',
     skills: ['month-over-month'],
     solution: `WITH monthly AS (
   SELECT substr(o.order_date, 1, 7) AS month, SUM(i.quantity * i.unit_price) AS revenue
@@ -92,6 +92,10 @@ SELECT year, COUNT(*), SUM(orders >= 2), ROUND(100.0 * SUM(orders >= 2) / COUNT(
   FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id
 )
 SELECT year, COUNT(*), SUM(orders >= 2), ROUND(100.0 * SUM(orders >= 2) / COUNT(*), 2) FROM per_customer GROUP BY year`,
+      // same answer with the year as a number
+      `SELECT CAST(substr(c.signup_date, 1, 4) AS INTEGER) AS year, COUNT(*), SUM(n >= 2), ROUND(100.0 * SUM(n >= 2) / COUNT(*), 2)
+FROM customers c LEFT JOIN (SELECT customer_id, COUNT(*) AS n FROM orders WHERE status <> 'cancelled' GROUP BY customer_id) x
+ON x.customer_id = c.customer_id GROUP BY year`,
     ],
     assumption: 'A repeat customer has 2 or more orders, and everyone who signed up counts.',
     hints: ['Assumption to make: "sticking around" = ordered at least twice.', 'First count orders per customer (LEFT JOIN so zero-order people stay), then summarise per year.', 'SUM(orders >= 2) counts the rows where that is true.'],

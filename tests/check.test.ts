@@ -57,3 +57,9 @@ describe('checkTicket', () => {
     expect(await checkTicket(run, ticket, r([[4]]))).toMatchObject({ ok: false, reason: 'values' });
   });
 });
+
+it('tells the student when a vague ticket was read differently', async () => {
+  const run = async () => r([[1]]);
+  const vague = await checkTicket(run, { solution: 's', assumption: 'x' }, r([[2]]));
+  expect(vague).toMatchObject({ ok: false, hint: expect.stringContaining('hint 1') });
+});

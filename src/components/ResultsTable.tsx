@@ -1,4 +1,4 @@
-import type { Result } from '../lib/sql';
+import { formatCell, type Result } from '../lib/sql';
 
 // ponytail: shows the first 500 rows; checking still uses all of them.
 const SHOWN = 500;
@@ -17,7 +17,7 @@ export default function ResultsTable({ result }: { result: Result }) {
           <tbody>
             {result.rows.slice(0, SHOWN).map((row, i) => (
               <tr key={i} className="odd:bg-white even:bg-slate-50/60">
-                {row.map((cell, j) => <td key={j} className="px-3 py-1 font-mono">{cell ?? <span className="text-slate-400 italic">NULL</span>}</td>)}
+                {row.map((cell, j) => <td key={j} className="px-3 py-1 font-mono">{cell === null ? <span className="text-slate-400 italic">NULL</span> : formatCell(cell)}</td>)}
               </tr>
             ))}
           </tbody>

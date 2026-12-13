@@ -80,3 +80,15 @@ describe('saving', () => {
     expect(() => P.resetProgress()).not.toThrow();
   });
 });
+
+describe('damaged saves', () => {
+  it('repairs values of the wrong type instead of crashing', () => {
+    storage(JSON.stringify({ v: 1, step: 'desk', name: null, username: 7, promoted: null,
+      tickets: { 'L1-01': { draft: 5, hints: '2', attempts: null, xp: '100' }, 'L1-02': 'junk' } }));
+    const p = P.loadProgress();
+    expect(p).toMatchObject({ step: 'desk', name: '', username: '', promoted: [] });
+    expect(P.stats(p, 'L1-01')).toMatchObject({ draft: '', hints: 0, attempts: 0 });
+    expect(P.isClosed(p, 'L1-01')).toBe(false);
+    expect(P.totalXp(p)).toBe(0);
+  });
+});

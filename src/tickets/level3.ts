@@ -30,6 +30,11 @@ export const level3: Ticket[] = [
     body: 'Win-back campaign: customer_id and full_name of customers who have never placed any order.',
     skills: ['subquery'],
     solution: 'SELECT customer_id, full_name FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders)',
+    alternates: [
+      // a student may also drop people who ordered under a duplicate account
+      `SELECT customer_id, full_name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM customers d JOIN orders o ON o.customer_id = d.customer_id
+WHERE d.customer_id = c.customer_id OR LOWER(d.email) = LOWER(c.email))`,
+    ],
     hints: ['Start with all customers, remove those who ordered.', 'NOT IN works with a subquery.', 'WHERE customer_id NOT IN (SELECT ... FROM orders)'],
     explanation: 'NOT IN keeps rows whose value is absent from the subquery’s list.',
   },
@@ -98,7 +103,7 @@ SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) FROM monthly ORDER BY 
   },
   {
     id: 'L3-09', level: 3, from: 'manager', title: 'Order count change',
-    body: 'For each month of 2026: number of orders (all statuses), previous month’s number, and the difference (this minus previous). January has no previous value inside 2026. Month order.',
+    body: 'For each month of 2026: number of orders (all statuses), previous month’s number, and the difference (this minus previous). For January, leave previous and difference empty (NULL). Month order.',
     skills: ['lag', 'cte'],
     solution: `WITH monthly AS (
   SELECT substr(order_date, 1, 7) AS month, COUNT(*) AS orders FROM orders WHERE order_date >= '2026-01-01' GROUP BY month
@@ -117,7 +122,12 @@ FROM monthly ORDER BY month`,
   SELECT d.name AS department, e.full_name, e.salary, RANK() OVER (PARTITION BY d.name ORDER BY e.salary DESC) AS rnk
   FROM employees e JOIN departments d ON d.department_id = e.department_id
 ) WHERE rnk = 1`,
-    assumption: 'If two people tie for the top salary, list both. Departments with nobody are left out.',
+    alternates: [
+      `SELECT department, full_name, salary FROM (
+SELECT d.name AS department, e.full_name, e.salary, RANK() OVER (PARTITION BY d.name ORDER BY e.salary DESC) AS rnk
+FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id) WHERE rnk = 1`,
+    ],
+    assumption: 'If two people tie for the top salary, list both. An empty department may be left out or shown blank.',
     hints: ['Rank salaries inside each department.', 'RANK keeps ties; filter rnk = 1 outside.', 'SELECT ... FROM (SELECT ..., RANK() OVER (PARTITION BY ... ORDER BY salary DESC) AS rnk ...) WHERE rnk = 1'],
     explanation: 'RANK gives tied people the same number, so nobody is dropped by accident.',
   },

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Database } from 'sql.js';
 import { newDb } from './db';
-import { runQuery } from '../src/lib/sql';
+import { formatCell, runQuery } from '../src/lib/sql';
 import { explainError } from '../src/lib/errors';
 
 let db: Database;
@@ -53,4 +53,15 @@ describe('explainError', () => {
   it('gives a generic tip for unknown messages', () => {
     expect(explainError('something odd')).toMatch(/check/i);
   });
+});
+
+it('explains a blocked write plainly', () => {
+  let message = '';
+  try { runQuery(db, 'WITH x AS (SELECT 1) DELETE FROM orders'); } catch (e) { message = (e as Error).message; }
+  expect(explainError(message)).toMatch(/only reading/i);
+});
+it('shortens huge cells and names binary ones', () => {
+  expect(formatCell('x'.repeat(5000))).toHaveLength(201);
+  expect(formatCell(new Uint8Array(4) as never)).toBe('[binary, 4 bytes]');
+  expect(formatCell(12.5)).toBe('12.5');
 });
