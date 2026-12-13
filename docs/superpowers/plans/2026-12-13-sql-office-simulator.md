@@ -156,7 +156,7 @@ After each phase: a 2-3 line update on what got done and what is next.
 ## How you will run it
 
 ```
-cd C:\Users\Adira\Desktop\sql-office-simulator
+cd sql-office-simulator
 npm install
 npm run dev
 ```

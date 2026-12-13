@@ -7,7 +7,7 @@ Everything runs in the browser. It is free: no server database, no paid services
 You need [Node.js](https://nodejs.org) (version 22 or newer).
 
 ```
-cd C:\Users\Adira\Desktop\sql-office-simulator
+cd sql-office-simulator
 npm install
 npm run dev
 ```
