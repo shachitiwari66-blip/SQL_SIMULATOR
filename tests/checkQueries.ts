@@ -13,7 +13,7 @@ export const CHECKS: Record<string, string> = {
   'L1-06': "SELECT order_id, order_date, status FROM orders WHERE status = 'processing' OR status = 'shipped'",
   'L1-07': "SELECT customer_id, full_name FROM customers WHERE city LIKE 'mumbai'",
   'L1-08': "SELECT name, price FROM products WHERE instr(lower(name), 'wireless') > 0",
-  'L1-09': "SELECT payment_id, order_id, amount FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY amount DESC, payment_id) AS n FROM payments WHERE status = 'success') WHERE n <= 25 ORDER BY n",
+  'L1-09': "SELECT payment_id, order_id, amount FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY amount DESC, payment_id) AS n FROM payments WHERE status = 'success') WHERE n <= 50 ORDER BY n",
   'L1-10': 'SELECT customer_id, full_name, signup_date FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY signup_date DESC, customer_id DESC) AS n FROM customers) WHERE n <= 5 ORDER BY n',
   'L1-11': "SELECT p.name, p.price FROM products p JOIN categories c USING (category_id) WHERE c.name = 'Electronics' ORDER BY p.price DESC, p.name LIMIT 5",
 
