@@ -5,7 +5,7 @@ Everything runs in the browser. No backend, no paid services.
 
 ## Commands
 - `npm install` then `npm run dev` -> http://localhost:3000
-- `npm test` (Vitest), `npm run build`
+- `npm test` (Vitest), `npm run build`, `npm start` (serves the build)
 
 ## Architecture
 - Next.js (App Router, TypeScript) + Tailwind. One client page; views switch by React state.
@@ -50,3 +50,13 @@ cancelled orders. Changing `seed.ts` changes expected answers: run `npm test` af
 - No new dependencies beyond package.json without a strong reason.
 - npm scripts must work on Windows (Node scripts, no shell commands).
 - Mobile first: must work at 360px wide.
+
+## Screens
+`page.tsx` holds the progress object and shows `Onboarding` (offer -> ID card -> login -> welcome)
+or `Shell` (Inbox, Console, Schema Explorer, Progress, Settings). Components change progress only through
+`change(p => ...)` using the helpers in `progress.ts`. The schema diagram boxes are hand-placed in
+`SchemaExplorer.tsx` (`BOX`): a new table needs a position there.
+
+## XP and unlocking
+Base 100/150/200/250 by level, -20% per hint, 10% if the solution was shown. Three tickets are open at a time.
+The next level opens when every ticket of the current one is closed.
